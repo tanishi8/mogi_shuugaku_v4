@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>離散数学 期末対策クイズ（第9〜13回）</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--primary:#2E5496;--accent:#2F7D32;--past:#1f6feb;
+    --ok:#2e7d32;--ng:#c62828;--text:#222;--muted:#666;--line:#e0e0e0;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.7;padding:0 0 60px;}
+  header{background:var(--primary);color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.2);}
+  header h1{margin:0;font-size:1.05rem;} header .sub{font-size:.72rem;opacity:.9;margin-top:2px;}
+  .wrap{max-width:640px;margin:0 auto;padding:14px;}
+  .card{background:var(--card);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:10px;font-size:1rem;font-weight:bold;cursor:pointer;margin-top:10px;}
+  .btn-primary{background:var(--primary);color:#fff;} .btn-primary:active{background:#1e3a6b;}
+  .btn-sub{background:#eee;color:#333;}
+  .mode-btn{background:#fff;border:2px solid var(--primary);color:var(--primary);padding:15px;border-radius:10px;font-weight:bold;font-size:1rem;margin-bottom:10px;width:100%;cursor:pointer;text-align:left;}
+  .mode-btn:active{background:#eef2fa;}
+  .mode-btn.past{border-color:var(--past);color:var(--past);}
+  .mode-btn small{display:block;font-weight:normal;color:var(--muted);font-size:.75rem;margin-top:4px;}
+  .progress{font-size:.8rem;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;}
+  .bar{height:6px;background:#e0e0e0;border-radius:3px;overflow:hidden;margin-bottom:14px;}
+  .bar>i{display:block;height:100%;background:var(--accent);width:0;transition:.3s;}
+  .qcat{display:inline-block;font-size:.7rem;background:#dae3f3;color:var(--primary);padding:2px 8px;border-radius:10px;margin-bottom:8px;font-weight:bold;}
+  .qcat.past{background:#ddeafd;color:var(--past);}
+  .qtext{font-size:1.03rem;font-weight:bold;margin-bottom:14px;}
+  .choice{display:block;width:100%;text-align:left;padding:13px 15px;border:2px solid var(--line);border-radius:10px;background:#fff;margin-bottom:9px;font-size:.96rem;cursor:pointer;}
+  .choice:active{background:#f0f0f0;} .choice.sel{border-color:var(--accent);background:#eef7ef;}
+  .choice.correct{border-color:var(--ok);background:#e8f5e9;} .choice.wrong{border-color:var(--ng);background:#ffebee;}
+  .choice .mk{font-weight:bold;margin-right:6px;}
+  .explain{margin-top:12px;padding:12px;border-radius:8px;background:#f6f8fc;border-left:4px solid var(--accent);font-size:.9rem;display:none;}
+  .explain.show{display:block;} .explain b{color:var(--accent);}
+  .verdict{font-weight:bold;font-size:1rem;margin-bottom:6px;} .verdict.ok{color:var(--ok);} .verdict.ng{color:var(--ng);}
+  .result-score{font-size:2.4rem;font-weight:bold;color:var(--primary);text-align:center;}
+  .result-msg{text-align:center;color:var(--muted);margin-bottom:16px;}
+  .review-item{border-bottom:1px solid var(--line);padding:10px 0;font-size:.85rem;}
+  .review-item .q{font-weight:bold;} .review-item .a-ok{color:var(--ok);} .review-item .a-ng{color:var(--ng);}
+  .tag{font-size:.68rem;color:#fff;background:var(--muted);padding:1px 6px;border-radius:8px;margin-left:6px;}
+  footer{text-align:center;font-size:.7rem;color:var(--muted);padding:20px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>離散数学 期末対策クイズ</h1>
+  <div class="sub">試験範囲：第9〜13回 ／ 加藤先生 期末まとめ</div>
+</header>
+<div class="wrap" id="app"></div>
+<footer>BK23233 期末対策（第9〜13回）｜ 過去問＝小テスト/事後課題由来／予想＝自作</footer>
+
+<script>
+// ================= 過去問（小テスト・事後課題由来） =================
+const PAST=[
+  // 第11回 述語論理（小テスト）
+  {cat:"第11回 述語論理", type:"choice",q:"[過去問] ∃x∀y(x>y)（x,yは実数）の真偽は？",
+   choices:["真","偽"],ans:1,exp:"偽。『全ての実数yより大きい1つの実数x（＝最大の実数）が存在』となるが、実数に最大値はない（y=x+1で反例）。"},
+  {cat:"第11回 述語論理", type:"choice",q:"[過去問] ∀y∃x(x>y)（x,yは実数）の真偽は？",
+   choices:["真","偽"],ans:0,exp:"真。どの実数yに対してもx=y+1とすればx>yを満たすxが存在する。"},
+  {cat:"第11回 述語論理", type:"choice",q:"[過去問] ∃x∀y(x>y) の否定は？",
+   choices:["∀x∃y(x≦y)","∃x∀y(x≦y)","∀x∀y(x>y)","∃x∃y(x≦y)"],ans:0,exp:"¬∃x∀y(x>y)=∀x∃y¬(x>y)=∀x∃y(x≦y)。量化子は∀↔∃で反転、>の否定は≦。"},
+  {cat:"第11回 述語論理", type:"choice",q:"[過去問] ∀y∃x(x>y) の否定は？",
+   choices:["∀y∃x(x≦y)","∃y∀x(x≦y)","∃y∃x(x>y)","∀y∀x(x≦y)"],ans:1,exp:"¬∀y∃x(x>y)=∃y∀x¬(x>y)=∃y∀x(x≦y)。"},
+  // 第12回 Kruskal（小テスト）
+  {cat:"第12回 グラフ", type:"choice",q:"[過去問] 節点数7の連結グラフの最小全域木（MST）の枝の本数は？",
+   choices:["6本","7本","11本","5本"],ans:0,exp:"木の枝数は n−1。節点7 → 6本。"},
+  {cat:"第12回 グラフ", type:"choice",q:"[過去問] Kruskal法で最初に採用する枝は？",
+   choices:["重みが最大の枝","重みが最小の枝","任意の枝","中央の重みの枝"],ans:1,exp:"重みの小さい順に採用（貪欲法）。閉路ができる枝はスキップ。"},
+  {cat:"第12回 グラフ", type:"ox",q:"[過去問] Kruskal法では、採用すると閉路ができる枝はスキップする。",ans:true,exp:"○。閉路を作らないのが全域木の条件。"},
+  // 第9回 事後課題（トートロジー）
+  {cat:"第9回 命題論理", type:"choice",q:"[事後課題] 命題変数が2個（p1,p2）のとき、真理値表の行数は？",
+   choices:["2行","4行","8行","16行"],ans:1,exp:"2ⁿ 行。n=2 → 4行。n=3なら8行。"},
+  {cat:"第9回 命題論理", type:"choice",q:"[事後課題] どんな真偽の組み合わせでも常に真になる論理式を何という？",
+   choices:["矛盾式","トートロジー（恒真式）","標準形","述語"],ans:1,exp:"トートロジー（恒真式）。真理値表の式全体の列が全部1になる。"},
+  // 第10回 事後課題（同値）
+  {cat:"第10回 標準形", type:"choice",q:"[事後課題] p→q と同値な論理式は？",
+   choices:["p∧¬q","¬p∨q","p∨q","¬p∧q"],ans:1,exp:"p→q ≡ ¬p∨q。含意の書き換え（最頻出）。"},
+  {cat:"第10回 標準形", type:"choice",q:"[事後課題] p→q の対偶（同値）は？",
+   choices:["q→p","¬p→¬q","¬q→¬p","¬q→p"],ans:2,exp:"対偶 ¬q→¬p。もとの命題と必ず同値。"},
+];
+
+// ================= 予想問題（自作・理解確認） =================
+const YOSO=[
+  // 第9回
+  {cat:"第9回 命題論理", type:"choice",q:"p→q が偽になるのはどの場合？",
+   choices:["pが真, qが真","pが真, qが偽","pが偽, qが真","pが偽, qが偽"],ans:1,exp:"含意が偽になるのは「前件p真・後件q偽」のときだけ。他は全て真。"},
+  {cat:"第9回 命題論理", type:"choice",q:"¬p は p がどんなとき真？",
+   choices:["pが真のとき","pが偽のとき","常に真","常に偽"],ans:1,exp:"否定は0と1を反転。pが偽なら¬pは真。"},
+  {cat:"第9回 命題論理", type:"choice",q:"p∧q が真になるのは？",
+   choices:["pかqの一方が真","pもqも真","pもqも偽","少なくとも一方が偽"],ans:1,exp:"論理積（AND）は両方真のときだけ真。"},
+  {cat:"第9回 命題論理", type:"choice",q:"p∨q が偽になるのは？",
+   choices:["pもqも真","一方が真","pもqも偽","少なくとも一方が真"],ans:2,exp:"論理和（OR）は両方偽のときだけ偽。"},
+  {cat:"第9回 命題論理", type:"choice",q:"命題変数が3個のとき真理値表の行数は？",
+   choices:["4行","6行","8行","9行"],ans:2,exp:"2³=8行。"},
+  // 第10回
+  {cat:"第10回 標準形", type:"choice",q:"「∧のかたまりを∨でつなぐ」標準形は？",
+   choices:["論理積標準形（CNF）","論理和標準形（DNF）","真理値表","述語論理"],ans:1,exp:"論理和標準形（DNF）。最外側が∨（和）。名前と最外の演算子が一致。"},
+  {cat:"第10回 標準形", type:"choice",q:"双対をとるとき入れ替える組は？",
+   choices:["∧↔∨ と 1↔0","¬↔∧ と p↔q","→↔↔ と 0↔1","∀↔∃ と ∧↔∨"],ans:0,exp:"双対：∧↔∨、真1↔偽0 を入れ替える。"},
+  {cat:"第10回 標準形", type:"ox",q:"p→q ≡ ¬p∨q である。",ans:true,exp:"○。含意の書き換え。最重要。"},
+  {cat:"第10回 標準形", type:"choice",q:"¬(p∧q) と同値なのは（ド・モルガン）？",
+   choices:["¬p∧¬q","¬p∨¬q","p∨q","¬p→q"],ans:1,exp:"¬(p∧q)=¬p∨¬q。∧が∨に変わり各項を否定。"},
+  // 第11回
+  {cat:"第11回 述語論理", type:"choice",q:"∀x の意味は？",
+   choices:["ある x が存在して","すべての x について","x は存在しない","唯一の x"],ans:1,exp:"∀＝全称量化子「すべての」。∃＝存在量化子「ある」。"},
+  {cat:"第11回 述語論理", type:"choice",q:"¬∀x P(x) と同値なのは？",
+   choices:["∀x ¬P(x)","∃x ¬P(x)","∃x P(x)","¬∃x P(x)"],ans:1,exp:"¬∀x P ≡ ∃x ¬P。¬を内へ入れると∀↔∃が反転。"},
+  {cat:"第11回 述語論理", type:"choice",q:"¬∃x P(x) と同値なのは？",
+   choices:["∀x ¬P(x)","∃x ¬P(x)","∀x P(x)","¬∀x P(x)"],ans:0,exp:"¬∃x P ≡ ∀x ¬P。"},
+  {cat:"第11回 述語論理", type:"ox",q:"∃x∀y と ∀y∃x は同じ意味である。",ans:false,exp:"×。量化子の順序で意味が変わる。∃x∀yは『共通の1つのxが全yに効く』、∀y∃xは『yごとにxを選べる』。"},
+  // 第12回
+  {cat:"第12回 グラフ", type:"choice",q:"「閉路のない連結グラフ」を何という？",
+   choices:["木","森","有向グラフ","完全グラフ"],ans:0,exp:"木（tree）。節点n → 枝n−1。"},
+  {cat:"第12回 グラフ", type:"choice",q:"1つの節点につながる枝の本数を何という？",
+   choices:["重み","次数","経路","容量"],ans:1,exp:"次数（degree）。"},
+  {cat:"第12回 グラフ", type:"choice",q:"元のグラフの全節点を含む木を何という？",
+   choices:["部分木","全域木","最短木","二分木"],ans:1,exp:"全域木。重み合計が最小のものが最小全域木（MST）。"},
+  {cat:"第12回 グラフ", type:"ox",q:"節点数nの木の枝数はn本である。",ans:false,exp:"×。n−1本。"},
+  // 第13回
+  {cat:"第13回 最短/フロー", type:"choice",q:"2点間の最短経路を求める代表的な方法は？",
+   choices:["Kruskal法","ダイクストラ法","ド・モルガン法","双対法"],ans:1,exp:"ダイクストラ法。カーナビ・地図アプリで利用。"},
+  {cat:"第13回 最短/フロー", type:"choice",q:"最大フロー問題で「その枝に流せる量の上限」を何という？",
+   choices:["フロー","容量","次数","重み"],ans:1,exp:"容量（capacity）。実際に流す量がフロー。"},
+  {cat:"第13回 最短/フロー", type:"choice",q:"最大フローの値と等しくなるのは？",
+   choices:["最小カットの容量","最大次数","全域木の重み","節点数"],ans:0,exp:"最大フロー最小カット定理。ボトルネック（最小カット）が全体流量を決める。"},
+  {cat:"第13回 最短/フロー", type:"ox",q:"ダイクストラ法で一度確定した節点の最短距離は後から変わらない。",ans:true,exp:"○。最小の暫定距離から確定するので、確定後は変わらない。"},
+];
+
+// ================= 状態・ロジック（SE版と同じ） =================
+let bank=[], reverseMode=false;
+let state={questions:[],idx:0,answers:[],selected:null,checked:false};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startScreen(){
+  document.getElementById('app').innerHTML=`<div class="card">
+    <p style="margin-top:0;">試験範囲は<b>第9〜13回</b>。まず「まとめ資料→授業資料」を読んでから問題演習を！</p>
+    <button class="mode-btn past" onclick="pickBank('past')">📄 過去問モード<small>小テスト・事後課題由来 ${PAST.length}問</small></button>
+    <button class="mode-btn" onclick="pickBank('yoso')">🎯 予想問題モード<small>理解確認の自作問題 ${YOSO.length}問</small></button>
+    <button class="mode-btn" onclick="pickBank('all')" style="border-color:#7030a0;color:#7030a0;">📚 全部モード<small>計${PAST.length+YOSO.length}問</small></button>
+  </div>`;
+}
+function pickBank(b){bank=b==='past'?PAST.slice():b==='yoso'?YOSO.slice():PAST.concat(YOSO);modeScreen(b);}
+function modeScreen(b){
+  const label=b==='past'?'過去問':b==='yoso'?'予想問題':'全部';
+  document.getElementById('app').innerHTML=`<div class="card">
+    <p style="margin-top:0;font-weight:bold;">${label}モード（${bank.length}問）</p>
+    <div style="background:#eef2fa;border:1px solid ${'#2E5496'};border-radius:8px;padding:10px;margin-bottom:10px;">
+      <label style="font-size:.88rem;display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" ${reverseMode?'checked':''} onchange="reverseMode=this.checked;" style="width:18px;height:18px;">
+        🔄 リバース出題（用語→説明）</label>
+      <div style="font-size:.72rem;color:#666;margin-top:4px;">選択肢は常にシャッフルされます。</div></div>
+    <button class="mode-btn" onclick="start('all')">全問モード<small>${bank.length}問をシャッフル</small></button>
+    <button class="mode-btn" onclick="start('10')">10問クイック<small>ランダム10問</small></button>
+    <button class="mode-btn" onclick="start('cat')">回・分野別モード<small>回を選んで練習</small></button>
+    <button class="btn btn-sub" onclick="startScreen()">← 戻る</button></div>`;
+}
+function buildReverse(qs,pool){return qs.map(q=>{if(q.type==='ox')return q;
+  const ansText=q.choices[q.ans];const myStem=q.q.replace('[過去問] ','').replace('[事後課題] ','');
+  let others=pool.filter(o=>o!==q&&o.type!=='ox'&&o.cat===q.cat).map(o=>o.q.replace('[過去問] ','').replace('[事後課題] ',''));
+  if(others.length<3)others=others.concat(pool.filter(o=>o!==q&&o.type!=='ox').map(o=>o.q.replace('[過去問] ','').replace('[事後課題] ','')));
+  others=[...new Set(others)].filter(t=>t!==myStem);shuffle(others);
+  return {cat:q.cat,type:'choice',q:`「${ansText}」の説明・問いとして正しいものは？`,choices:[myStem,...others.slice(0,3)],ans:0,exp:`正解の説明：${myStem}<br>${q.exp}`};});}
+function catScreen(){const cats=[...new Set(bank.map(q=>q.cat))];
+  document.getElementById('app').innerHTML=`<div class="card"><p style="margin-top:0;font-weight:bold;">回・分野を選択</p>
+    ${cats.map(cx=>{const n=bank.filter(q=>q.cat===cx).length;return `<button class="mode-btn" onclick="startCat('${cx}')">${cx}<small>${n}問</small></button>`;}).join('')}
+    <button class="btn btn-sub" onclick="startScreen()">← 戻る</button></div>`;}
+function start(mode){if(mode==='cat'){catScreen();return;}let qs=bank.slice();shuffle(qs);if(mode==='10')qs=qs.slice(0,10);
+  if(reverseMode)qs=buildReverse(qs,bank);state={questions:qs,idx:0,answers:[],selected:null,checked:false};renderQ();}
+function startCat(cx){let qs=bank.filter(q=>q.cat===cx);shuffle(qs);if(reverseMode)qs=buildReverse(qs,bank);
+  state={questions:qs,idx:0,answers:[],selected:null,checked:false};renderQ();}
+function renderQ(){
+  const q=state.questions[state.idx],total=state.questions.length,pct=Math.round(state.idx/total*100);
+  const isPast=q.q&&(q.q.startsWith('[過去問]')||q.q.startsWith('[事後課題]'));let ch='';
+  if(q.type==='ox'){let opts=[{t:'○（正しい）',v:true},{t:'×（誤り）',v:false}];shuffle(opts);state.curMap=opts.map(o=>o.v);
+    ch=opts.map((o,i)=>`<button class="choice" onclick="selectC(${i})"><span class="mk">${o.v?'○':'×'}</span>${o.t}</button>`).join('');}
+  else{const ansText=q.choices[q.ans];let arr=q.choices.map((t)=>({t}));shuffle(arr);state.curMap=arr.map(a=>a.t);state.curAnsIdx=arr.findIndex(a=>a.t===ansText);
+    const m=['A','B','C','D','E'];ch=arr.map((a,i)=>`<button class="choice" onclick="selectC(${i})"><span class="mk">${m[i]}</span>${a.t}</button>`).join('');}
+  const tl={choice:'4択',ox:'○×'}[q.type];
+  document.getElementById('app').innerHTML=`
+    <div class="progress"><span>問 ${state.idx+1} / ${total}</span><span>正解 ${state.answers.filter(a=>a).length}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="card"><span class="qcat ${isPast?'past':''}">${q.cat}<span class="tag">${tl}</span></span>
+      <div class="qtext">${q.q.replace('[過去問] ','').replace('[事後課題] ','')}</div>
+      <div id="choices">${ch}</div><div class="explain" id="explain"></div>
+      <button class="btn btn-primary" id="actBtn" onclick="checkOrNext()">解答する</button></div>`;
+  state.selected=null;state.checked=false;}
+function selectC(i){if(state.checked)return;state.selected=i;document.querySelectorAll('.choice').forEach((el,idx)=>el.classList.toggle('sel',idx===i));}
+function checkOrNext(){const q=state.questions[state.idx];
+  if(!state.checked){if(state.selected===null){alert('選択肢を選んでください');return;}
+    let correct,ci;
+    if(q.type==='ox'){correct=(state.curMap[state.selected]===q.ans);ci=state.curMap.findIndex(v=>v===q.ans);}
+    else{correct=(state.selected===state.curAnsIdx);ci=state.curAnsIdx;}
+    state.answers.push(correct);state.checked=true;
+    document.querySelectorAll('.choice').forEach((el,idx)=>{el.classList.remove('sel');if(idx===ci)el.classList.add('correct');else if(idx===state.selected)el.classList.add('wrong');el.onclick=null;});
+    const ex=document.getElementById('explain');ex.innerHTML=`<div class="verdict ${correct?'ok':'ng'}">${correct?'✓ 正解！':'✗ 不正解'}</div>${q.exp}`;ex.classList.add('show');
+    document.getElementById('actBtn').textContent=(state.idx+1<total())?'次の問題 →':'結果を見る';
+  }else{state.idx++;if(state.idx<state.questions.length)renderQ();else result();}
+  function total(){return state.questions.length;}}
+function result(){const total=state.questions.length,score=state.answers.filter(a=>a).length,pct=Math.round(score/total*100);
+  let msg=pct>=90?'素晴らしい！理解できています👍':pct>=70?'good！間違えた所を資料で確認':pct>=50?'もう一息！まとめ資料に戻ろう':'まず まとめ資料＋授業資料 を読み直そう';
+  const cs={};state.questions.forEach((q,i)=>{if(!cs[q.cat])cs[q.cat]={c:0,t:0};cs[q.cat].t++;if(state.answers[i])cs[q.cat].c++;});
+  const rows=Object.entries(cs).map(([cx,s])=>`<div class="review-item"><span class="q">${cx}</span> <span class="${s.c===s.t?'a-ok':'a-ng'}">${s.c}/${s.t}</span></div>`).join('');
+  document.getElementById('app').innerHTML=`<div class="card"><div class="result-score">${score} / ${total}</div>
+    <div class="result-msg">正答率 ${pct}%<br>${msg}</div>
+    <div style="font-weight:bold;margin:10px 0 4px;">回・分野別成績</div>${rows}
+    <button class="btn btn-primary" onclick="startScreen()" style="margin-top:16px;">トップに戻る</button></div>`;}
+startScreen();
+</script>
+</body>
+</html>
